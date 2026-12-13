@@ -79,3 +79,13 @@ The displayed inventory in `src/lib/projectSkills.ts` contains technologies only
 - About includes these skills and Blender MCP as a used tool. Orune includes MCP under project tooling; this does not claim its current web generation pipeline runs through MCP or that Blender MCP is part of Orune.
 - MCP implementation evidence: `Tarunls/manim-mcp-server` at `2ad5492789f95d652c3d373239e803d3f018e626`, `src/manim_server.py`, contains Python FastMCP tools and stdio transport. The README credits the original MCP server to upstream authors; the resume claims tool development based on Tarun's confirmed extensions, not original authorship of the entire server.
 - No Anthropic API, pgvector, embedding/chunking architecture, measured token optimization, or formal LLM evaluation claims were added.
+
+## ScintPi publication update December 13 2026
+
+Source: [Sankar et al., Earth, Planets and Space 78, Article 262 (2026)](https://doi.org/10.1186/s40623-026-02585-7), published November 29, 2026.
+
+- Tarun L. Sankar is first author of “Onboard processing and real-time monitoring of equatorial ionospheric scintillation and TEC using ScintPi.” The UT Dallas work detail now links to the published article.
+- Section 2.2 specifies one-minute S4 computation from 20 Hz measurements using C/pthreads, concurrent with logging. Section 2.3 specifies five-minute dashboard refreshes. This supersedes the older five-minute processing description above.
+- Section 3.5 reports approximately 1.3 GB of compressed raw data versus 3.2 MB of processed CSV data per station per day. The website now uses these published figures in place of the prior single-day 2.4 GB / 4.5 MB observation.
+- Relative TEC is computed on the web server from carrier phases downsampled onboard; the website does not claim onboard TEC computation or absolute TEC calibration.
+- Section 3.4 compares onboard products with post-processed observations. Its Pearson correlation coefficient is r = 1.000 for S4, not a reported R-squared comparison with an independent reference instrument.

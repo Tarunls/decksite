@@ -23,6 +23,11 @@ interface WorkItem {
   description: string[];
   technologies: string[];
   frontImage: string;
+  publication?: {
+    title: string;
+    citation: string;
+    href: string;
+  };
 }
 
 interface CarouselCardProps {
@@ -60,9 +65,14 @@ const workItems: WorkItem[] = [
     technologies: ["POSIX C", "GNSS", "IoT", "Raspberry Pi", "Azure Blob Storage", "Dash"],
     frontImage: "/cards/work-card-back.png",
     description: [
-      "Developed a multithreaded POSIX C pipeline on a Raspberry Pi to compute S4 scintillation indices every five minutes from GNSS measurements sampled at up to 20 Hz, while receiver logging continued.",
-      "Integrated Azure Blob Storage and Dash for storing and visualizing processed indices; one observed day yielded 4.5 MB of indices from 2.4 GB of raw measurements, reducing data volume by >99.8%.",
+      "Developed a multithreaded POSIX C pipeline on a Raspberry Pi to compute one-minute S4 scintillation indices from GNSS measurements sampled at 20 Hz without interrupting receiver logging.",
+      "Integrated Azure Blob Storage and a Dash/Plotly dashboard with five-minute updates for scintillation and relative TEC monitoring. The published system reduces daily data volume per station from approximately 1.3 GB of raw data to 3.2 MB of processed data.",
     ],
+    publication: {
+      title: "Onboard processing and real-time monitoring of equatorial ionospheric scintillation and TEC using ScintPi",
+      citation: "First author · Earth, Planets and Space 78, Article 262 · November 2026",
+      href: "https://doi.org/10.1186/s40623-026-02585-7",
+    },
   },
   {
     id: 3,
@@ -227,6 +237,20 @@ function CardBackContent({ item, isExpanded, onClose, darkMode = false }: CardBa
                 <li key={highlight}>{highlight}</li>
               ))}
             </ul>
+            {item.publication && (
+              <section aria-label="Research publication" className={`border-t ${borderClass} pt-5`}>
+                <h4 className={`mb-2 text-sm font-mono uppercase tracking-widest ${textSub}`}>Publication</h4>
+                <a
+                  href={item.publication.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={`text-base leading-relaxed underline decoration-1 underline-offset-4 ${textMain}`}
+                >
+                  {item.publication.title}
+                </a>
+                <p className={`mt-2 text-sm leading-relaxed ${textSub}`}>{item.publication.citation}</p>
+              </section>
+            )}
             <div className="pt-4">
                 <h5 className={`text-xs font-mono uppercase tracking-widest ${darkMode ? 'text-white/60' : 'text-black/60'} mb-4`}>Technologies</h5>
               <div className="grid grid-cols-2 gap-3">
