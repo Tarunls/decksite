@@ -13,7 +13,6 @@ export function SecretPortal({ isOpen, onClose }: SecretPortalProps) {
   const [isUnlocked, setIsUnlocked] = useState(false);
   const [errorShake, setErrorShake] = useState(0);
 
-  // CHANGE THIS TO YOUR SECRET PASSWORD
   const FRIEND_PASSWORD = "anteup"; 
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -42,9 +41,9 @@ export function SecretPortal({ isOpen, onClose }: SecretPortalProps) {
           
           <button 
             onClick={onClose}
-            className="absolute top-8 right-8 text-white/50 hover:text-white font-mono uppercase tracking-widest text-xs"
+            className="absolute top-8 right-8 text-white/50 hover:text-white text-xs"
           >
-            [ Exit ]
+            Close
           </button>
 
           {/* 1. LOGIN SCREEN */}
@@ -60,10 +59,10 @@ export function SecretPortal({ isOpen, onClose }: SecretPortalProps) {
               transition={{ duration: errorShake > 0 ? 0.4 : 0.5 }}
               className="w-full max-w-md p-8 text-center"
             >
-              <div className="text-4xl mb-6">🔒</div>
-              <h2 className="text-white font-serif text-2xl mb-2">Restricted Access</h2>
-              <p className="text-white/40 font-mono text-xs uppercase tracking-widest mb-8">
-                Enter the Passcode
+              <div className="text-4xl mb-6">♠</div>
+              <h2 className="text-white font-serif text-2xl mb-2">Friends only</h2>
+              <p className="text-white/40 text-xs mb-8">
+                What’s the password?
               </p>
 
               <form onSubmit={handleSubmit} className="flex flex-col gap-4">
@@ -72,7 +71,7 @@ export function SecretPortal({ isOpen, onClose }: SecretPortalProps) {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="******"
-                  className="bg-transparent border-b border-white/20 text-center text-white text-2xl py-2 focus:outline-none focus:border-red-500 transition-colors font-mono tracking-[0.5em]"
+                  className="bg-transparent border-b border-white/20 text-center text-white text-2xl py-2 focus:outline-none focus:border-red-500 transition-colors"
                   autoFocus
                 />
               </form>
@@ -88,7 +87,6 @@ export function SecretPortal({ isOpen, onClose }: SecretPortalProps) {
             >
               <h1 className="text-4xl font-serif text-red-500 mb-4">The Inner Circle</h1>
               <p>Welcome to the VIP lounge.</p>
-              {/* Add your secret content/links here */}
             </motion.div>
           )}
         </div>

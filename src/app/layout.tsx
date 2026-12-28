@@ -1,65 +1,34 @@
-// src/app/layout.tsx
 import { Metadata } from 'next';
-import { Cinzel, Inter } from "next/font/google";
+import localFont from 'next/font/local';
 import './globals.css';
 
-// 1. Metadata Configuration (SEO & Social Thumbnails)
+const description =
+  'Tarun Sankar, computer engineering student at UT Dallas. Network automation, embedded C, and full-stack projects.';
+
 export const metadata: Metadata = {
   metadataBase: new URL('https://tarunls.com'),
-  title: "Tarun Sankar",
-  description: "A high-fidelity card-based digital portfolio.",
+  title: 'Tarun Sankar',
+  description,
   openGraph: {
-    title: "Tarun Sankar",
-    description: "A high-fidelity card-based digital portfolio.",
-    url: 'https://tarunls.com', // Replace with your actual URL
-    siteName: 'Decksite',
-    images: [
-      {
-        url: '/cover.jpg', // The thumbnail image from your public folder
-        width: 1200,
-        height: 630,
-        alt: 'Tarun Sankar | Decksite Preview',
-      },
-    ],
+    title: 'Tarun Sankar',
+    description,
+    url: 'https://tarunls.com',
+    siteName: 'Tarun Sankar',
+    images: [{ url: '/cover.jpg', alt: 'The back of a playing card with a chess rook in a ring' }],
     locale: 'en_US',
     type: 'website',
   },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Tarun Sankar',
-    description: 'A high-fidelity card-based digital portfolio.',
-    images: ['/cover.jpg'],
-  },
+  twitter: { card: 'summary_large_image', title: 'Tarun Sankar', description, images: ['/cover.jpg'] },
 };
 
-// 2. Initialize Fonts
-const cinzel = Cinzel({ 
-  subsets: ["latin"],
-  variable: '--font-cinzel', 
-});
+const cinzel = localFont({ src: '../fonts/cinzel.woff2', weight: '400 900', variable: '--font-cinzel' });
+const besley = localFont({ src: '../fonts/besley.woff2', weight: '400 900', variable: '--font-besley' });
+const franklin = localFont({ src: '../fonts/libre-franklin.woff2', weight: '100 900', variable: '--font-franklin' });
 
-const inter = Inter({ subsets: ["latin"] });
-
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cinzel.variable}`}>
-      <head>
-        {/* 3. Critical Image Preloading */}
-        <link rel="preload" href="/cover.jpg" as="image" fetchPriority="high"/>
-        <link rel="preload" href="/anticover.jpeg" as="image" fetchPriority="high"/>
-        <link rel="preload" href="/darkknight.webp" as="image" fetchPriority="high"/>
-        <link rel="preload" href="/lightknight.webp" as="image" fetchPriority="high"/>
-        <link rel="preload" href="/cards/work-card-back.png" as="image" fetchPriority="high"/>
-      </head>
-      
-      {/* 4. Apply Inter as the default body font */}
-      <body className={inter.className}>
-        {children}
-      </body>
+    <html lang="en" className={`${cinzel.variable} ${besley.variable} ${franklin.variable}`}>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,30 +1,8 @@
-# Tarun Sankar — Portfolio
+# tarunls.com
 
-**[tarunls.com](https://tarunls.com)**
+My personal site, laid out as a deck of cards. Each section has a suit: ♠ work, ♣ projects, ♥ about, ♦ contact. Click the big card to switch between the dark and light decks.
 
-<p align="center">
-  <img src="https://tarunls.com/cover.jpg" width="45%" alt="Portfolio front card" />
-  <img src="https://tarunls.com/anticover.jpeg" width="45%" alt="Portfolio back card" />
-</p>
-
-A high-fidelity, card-based personal portfolio. Instead of a standard scrolling one-pager, the site is built around a deck-of-cards metaphor — navigation runs through suits (♠ Work, ♣ Projects, ♥ About, ♦ Contact), the cards shuffle and animate on interaction, and the whole thing plays more like an interface you explore than a page you scroll.
-
-## Highlights
-
-- **Deck-based navigation** — the four suits map to the site's core sections, with a shuffle animation tying the metaphor together instead of it being a gimmick bolted onto a normal navbar.
-- **Custom asset library** — the card animations run on a large set of custom photography and generated imagery rather than stock UI components.
-- **Dealt project gallery** — finished projects arrive one card at a time, using real product screenshots and expandable project details.
-- **Motion-first design** — built around Framer Motion for the transitions and interactions that hold the deck concept together.
-
-## Stack
-
-Next.js, TypeScript, Tailwind CSS, Framer Motion, with some UI primitives from [shadcn/ui](https://ui.shadcn.com/).
-
-## Credits
-
-Some UI components are from shadcn/ui (MIT license), and a portion of the imagery is sourced from [Unsplash](https://unsplash.com) under their license. Full details in [ATTRIBUTIONS.md](./ATTRIBUTIONS.md).
-
-## Running it locally
+Built with Next.js, TypeScript, Tailwind, and Motion.
 
 ```bash
 npm install

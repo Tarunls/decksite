@@ -1,195 +1,73 @@
 'use client';
 
-import { motion, AnimatePresence } from 'motion/react';
-import { useEffect, useState } from 'react';
-import { ImageWithFallback } from './figma/ImageWithFallback'; // Check your path
-import { SkillCard } from './SkillCard';
-import { aboutSkillGroups } from '../../lib/projectSkills';
+import { AnimatePresence, motion } from 'motion/react';
 import { AccessibleDialog } from './AccessibleDialog';
 
 interface AboutOverlayProps {
   isOpen: boolean;
   onClose: () => void;
-  isFlipped: boolean; 
+  isFlipped: boolean;
 }
 
+const skills = [
+  ['Languages', 'Python, TypeScript, JavaScript, C, C++, Java, SQL, Bash'],
+  ['Web', 'React, Next.js, Node.js, Express, NestJS, FastAPI, PostgreSQL'],
+  ['Infrastructure', 'Google Cloud, Azure, Docker, Kubernetes, Terraform, Argo, Harness, OpenObserve'],
+  ['LLM work', 'Tool calling, retrieval, MCP servers'],
+];
+
 export function AboutOverlay({ isOpen, onClose, isFlipped }: AboutOverlayProps) {
-  const [showContent, setShowContent] = useState(false);
-  const [hasSettled, setHasSettled] = useState(false);
-  const cardBackImage = "/coverotate.jpg"; // Ensure path is correct
-
-  const isDarkMode = !isFlipped;
-
-  useEffect(() => {
-    if (isOpen) {
-      setHasSettled(false);
-      const timer = setTimeout(() => setShowContent(true), 700);
-      return () => clearTimeout(timer);
-    } else {
-      setShowContent(false);
-      setHasSettled(false);
-    }
-  }, [isOpen]);
-
-  const bgClass = isDarkMode ? 'bg-[#1a1a1a]' : 'bg-white';
-  const textMain = isDarkMode ? 'text-white' : 'text-gray-900';
-  const textSub = isDarkMode ? 'text-white/60' : 'text-gray-600';
-  const borderColor = isDarkMode ? 'border-white/10' : 'border-black/10';
-  const closeBtnClass = isDarkMode
-    ? 'border-white/20 bg-[#1a1a1a] text-white/85 hover:text-white'
-    : 'border-black/20 bg-white text-gray-700 hover:text-gray-900';
+  const surface = isFlipped ? 'bg-white text-black' : 'bg-black text-white [color-scheme:dark]';
+  const line = isFlipped ? 'border-black/20' : 'border-white/25';
+  const soft = isFlipped ? 'text-black/75' : 'text-white/80';
 
   return (
     <AnimatePresence>
       {isOpen && (
-        // Added z-[70] to ensure it sits above the MotionToggle (z-60)
         <AccessibleDialog label="About Tarun Sankar" onClose={onClose}>
-        <div className="fixed inset-0 z-[70] flex items-center justify-center perspective-[2000px] p-4">
-          
-          {/* BACKDROP */}
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={onClose}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer"
-          />
-
-          {/* THE 3D CARD CONTAINER */}
-          <motion.div
-            initial={{ x: '40vw', y: '40vh', scale: 0.2, rotateY: 180, rotateZ: 45 }}
-            animate={{ x: 0, y: 0, scale: 1, rotateY: 0, rotateZ: 0 }}
-            exit={{ scale: 0.9, opacity: 0, y: 50, transition: { duration: 0.3 } }}
-            transition={{ type: "spring", damping: 25, stiffness: 120, mass: 0.8 }}
-            onAnimationComplete={() => setHasSettled(true)}
-            className={`
-              relative 
-              /* MOBILE: Fixed viewport based size */
-              w-full max-w-[700px] h-[calc(100dvh-2rem)]
-
-              /* DESKTOP FIX: 
-                 1. Set explicit Width (700px)
-                 2. Set explicit Height (500px) -> This maintains your 7/5 ratio
-                 3. REMOVE 'h-auto' entirely 
-              */
-              md:w-[700px] md:h-[580px] md:max-h-[90vh]
-              
-              rounded-2xl shadow-2xl
-            `}
-            style={hasSettled
-              ? { transform: 'none', transformStyle: 'flat' }
-              : { transformStyle: 'preserve-3d' }}
-          > 
-            
-            {/* FRONT (CONTENT) */}
-            <div 
-              className={`absolute inset-0 flex flex-col rounded-2xl overflow-hidden border transition-colors duration-500 ${bgClass} ${borderColor}`}
-              style={{ backfaceVisibility: 'hidden' }}
+          <div className="fixed inset-0 z-[70] flex items-center justify-center p-4">
+            <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={onClose} className="absolute inset-0 bg-black/70" />
+            <motion.div
+              initial={{ opacity: 0, y: 24, rotate: 1.5 }}
+              animate={{ opacity: 1, y: 0, rotate: 0 }}
+              exit={{ opacity: 0, y: 16 }}
+              transition={{ duration: 0.25 }}
+              className={`relative max-h-[calc(100dvh-2rem)] w-full max-w-[680px] overflow-y-auto overscroll-contain rounded-xl border px-6 pb-10 pt-6 sm:px-12 ${surface} ${line}`}
             >
-              <div className="flex h-16 shrink-0 items-center justify-end px-4">
-              <motion.button 
-                type="button"
-                aria-label="Close about"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: showContent ? 1 : 0 }}
-                onClick={onClose}
-                className={`relative z-50 min-h-11 rounded-md border px-3 font-mono text-xs uppercase tracking-widest shadow-sm transition-colors ${closeBtnClass}`}
-              >
-                [ Close ]
-              </motion.button>
+              <div className="flex items-center justify-between">
+                <h2 className="font-serif text-3xl font-semibold sm:text-4xl">About</h2>
+                <button type="button" onClick={onClose} className="-mr-2 min-h-11 cursor-pointer px-2 text-sm underline underline-offset-4">Close</button>
               </div>
 
-              <motion.div 
-                 className="relative z-10 w-full min-h-0 flex-1 flex flex-col"
-                 initial={{ opacity: 0, y: 20 }}
-                 animate={{ opacity: showContent ? 1 : 0, y: showContent ? 0 : 20 }}
-                 transition={{ duration: 0.5, delay: 0.2 }}
-              >
-                <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-8 pt-2 md:px-12 md:pb-12 scrollbar-hide">
-                  <div className="max-w-4xl mx-auto space-y-8 min-h-min flex flex-col justify-center">
-                    
-                    {/* HEADER */}
-                    <div className={`flex flex-col md:flex-row justify-between items-start md:items-end gap-6 border-b ${borderColor} pb-6 pt-4`}>
-                      <div>
-                        <div className={`text-xs font-mono uppercase tracking-[0.3em] mb-2 ${textSub}`}>
-                            Hi, I'm
-                        </div>
-                        <h2 className={`text-4xl md:text-6xl font-serif font-bold ${textMain}`}>
-                          Tarun Sankar
-                        </h2>
-                        <a href="/Tarun-Sankar-Resume.pdf" download="Tarun-Sankar-Resume.pdf" className={`mt-4 inline-flex min-h-11 items-center gap-3 rounded-md border px-4 py-2 text-sm ${borderColor} ${textMain}`}>
-                          Download Resume <span aria-hidden="true">↓</span>
-                        </a>
-                      </div>
-                    </div>
+              <div className={`mt-6 space-y-4 text-[17px] leading-relaxed ${soft}`}>
+                <p>
+                  I study computer engineering at UT Dallas and graduate in May 2027. Last summer I was at NorthMark
+                  Compute &amp; Cloud, building monitoring and diagnostic tools for the network engineers there.
+                </p>
+                <p>
+                  Since 2024 I have also worked on ScintPi, writing the real-time C processing for a Raspberry Pi receiver that measures how
+                  GPS signals flicker as they cross the ionosphere. It runs on 35 active stations in 11 countries,
+                  and I am first author on{' '}
+                  <a href="https://doi.org/10.1186/s40623-026-02585-7" target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">the paper about it</a>.
+                </p>
+              </div>
 
-                    {/* STATS */}
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3">
-                      <StatBlock label="Degree" value="B.S. Computer Engineering" textColor={textMain} subColor={textSub} borderColor={borderColor} className="col-span-2 sm:col-span-1" />
-                      <StatBlock label="GPA" value="3.7 / 4.0" textColor={textMain} subColor={textSub} borderColor={borderColor} />
-                      <StatBlock label="University" value="UT Dallas" textColor={textMain} subColor={textSub} borderColor={borderColor} />
-                    </div>
+              <a href="/Tarun-Sankar-Resume.pdf" className="mt-6 inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4">
+                Resume (PDF)
+              </a>
 
-                    {/* BIO */}
-                    <div className={`text-base md:text-lg leading-relaxed font-light ${textSub}`}>
-                      <p>
-                        I&apos;m a Computer Engineering student at UT Dallas building production software across network
-                        automation, GNSS edge processing, and full-stack generative tools.
-                      </p>
-                    </div>
-
-                    {/* SKILLS */}
-                    <div className="pb-8"> 
-                      <div className="space-y-5">
-                        {aboutSkillGroups.map((group) => (
-                          <section key={group.label} aria-label={group.label}>
-                            <h3 className={`mb-3 font-mono text-[10px] uppercase tracking-widest ${textSub}`}>{group.label}</h3>
-                            <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-                              {group.skills.map((tech) => <SkillCard key={tech} name={tech} isDark={isDarkMode} />)}
-                            </div>
-                          </section>
-                        ))}
-                      </div>
-                    </div>
-
+              <dl className={`mt-6 border-t text-base ${line}`}>
+                {skills.map(([label, items]) => (
+                  <div key={label} className={`grid gap-1 border-b py-3 sm:grid-cols-[9rem_1fr] ${line}`}>
+                    <dt className="font-semibold">{label}</dt>
+                    <dd className={soft}>{items}</dd>
                   </div>
-                </div>
-              </motion.div>
-            </div>
-
-            {/* BACK (COVER) */}
-            <div 
-              className="absolute inset-0 rounded-2xl overflow-hidden shadow-xl bg-[#1a1a1a]"
-              style={{ 
-                backfaceVisibility: 'hidden', 
-                transform: 'rotateY(180deg)' 
-              }}
-            >
-              <ImageWithFallback 
-                src={cardBackImage} 
-                alt="Card Back" 
-                className="w-full h-full object-cover brightness-75" 
-              />
-              <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent pointer-events-none" />
-            </div>
-
-          </motion.div>
-        </div>
+                ))}
+              </dl>
+            </motion.div>
+          </div>
         </AccessibleDialog>
       )}
     </AnimatePresence>
   );
-}
-
-function StatBlock({ label, value, textColor, subColor, borderColor, className = '' }: any) {
-    return (
-        <div className={`min-w-0 flex flex-col border-l pl-3 ${borderColor} ${className}`}>
-            <span className={`text-[10px] font-mono uppercase tracking-widest opacity-70 mb-1 ${subColor}`}>
-                {label}
-            </span>
-            <span className={`text-sm md:text-base font-medium leading-tight ${textColor}`}>
-                {value}
-            </span>
-        </div>
-    )
 }

@@ -1,493 +1,119 @@
 'use client';
 // Hi mom I'm Famous!
-import { useState, useCallback, useEffect } from 'react';
-import { motion, AnimatePresence, MotionConfig } from 'motion/react'; // Import MotionConfig
-import { Navigation, SectionName } from './components/Navigation';
+import { useCallback, useEffect, useState } from 'react';
+import { AnimatePresence, motion, MotionConfig } from 'motion/react';
+import { Navigation, type SectionName } from './components/Navigation';
 import { Hero3DCard } from './components/Hero3DCard';
 import { BackgroundCards } from './components/BackgroundCards';
 import { AboutOverlay } from './components/AboutOverlay';
-import { WorkSection } from './components/WorkSection'; 
+import { WorkSection } from './components/WorkSection';
 import { ContactSection } from './components/ContactSection';
-import { cardImages, antiCardImages } from '../lib/constants';
 import ProjectContent from './components/ProjectContent';
 import { SecretPortal } from './components/SecretPortal';
-import { cinzel } from '../lib/fonts';
 
-// --- NEW MOTION TOGGLE COMPONENT ---
-function MotionToggle({ isReduced, onToggle, isFlipped }: { isReduced: boolean; onToggle: () => void; isFlipped: boolean }) {
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-label="Reduce motion"
-      aria-pressed={isReduced}
-      // CHANGE HERE: Added 'top-6 left-6' for mobile, and 'lg:top-auto lg:bottom-8 lg:left-8' for desktop
-      className={`fixed z-[60] flex items-center gap-3 group focus:outline-none 
-        top-[max(1rem,env(safe-area-inset-top))] left-4 min-h-11
-        lg:top-auto lg:bottom-8 lg:left-8
-      `}
-    >
-      {/* The Switch Track */}
-      <div 
-        className={`relative w-11 h-6 rounded-full transition-colors duration-300 border ${
-          isFlipped 
-            ? (isReduced ? 'bg-black border-black' : 'bg-gray-200 border-gray-300') 
-            : (isReduced ? 'bg-white border-white' : 'bg-white/10 border-white/20')
-        }`}
-      >
-        {/* The Switch Handle */}
-        <motion.div 
-          className={`absolute top-1 left-1 w-4 h-4 rounded-full shadow-sm transition-colors duration-300 ${
-            isFlipped 
-              ? (isReduced ? 'bg-white' : 'bg-gray-400') 
-              : (isReduced ? 'bg-black' : 'bg-white')
-          }`}
-          animate={{ x: isReduced ? 20 : 0 }}
-          transition={{ type: "spring", stiffness: 500, damping: 30 }}
-        />
-      </div>
-
-      {/* The Label - Hidden on very small screens if needed, but usually fine at top left */}
-      <div className="flex flex-col items-start">
-        <span className={`text-[10px] font-mono uppercase tracking-[0.2em] font-bold transition-colors duration-300 ${isFlipped ? 'text-black' : 'text-white'}`}>
-          Motion
-        </span>
-        <span className={`text-[8px] font-mono uppercase tracking-widest transition-colors duration-300 ${isFlipped ? 'text-black/50' : 'text-white/50'}`}>
-          {isReduced ? "Reduced" : "Full"}
-        </span>
-      </div>
-    </button>
-  );
-}
-
-function MobileWarning() {
-  return (
-    <div className="fixed inset-0 z-[200] flex flex-col items-center justify-center bg-black px-8 text-center lg:hidden overflow-hidden">
-      {/* 3D Background Suits - Adjusted for Mobile Visibility */}
-      <div className="absolute inset-0 pointer-events-none perspective-[1000px]">
-        
-        {/* Top Left Spade */}
-        <motion.div 
-          className="absolute text-[60vw] text-zinc-800/40 select-none font-serif leading-none"
-          style={{ 
-            top: '-5%', 
-            left: '-10%',
-            transformStyle: "preserve-3d" 
-          }}
-          initial={{ rotateY: -20, rotateX: 20 }}
-          animate={{ 
-            rotateY: [-20, -10, -20],
-            rotateX: [20, 30, 20],
-          }}
-          transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-        >
-          ♠
-        </motion.div>
-
-        {/* Bottom Right Diamond */}
-        <motion.div 
-          className="absolute text-[50vw] text-zinc-800/30 select-none font-serif leading-none"
-          style={{ 
-            bottom: '-15%', 
-            right: '-15%',
-            transformStyle: "preserve-3d",
-            color: 'rgba(153, 27, 27, 0.4)'
-          }}
-          initial={{ rotateY: 30, rotateX: -10 }}
-          animate={{ 
-            rotateY: [30, 15, 30],
-            rotateX: [-10, -25, -10],
-          }}
-          transition={{ duration: 10, repeat: Infinity, ease: "easeInOut", delay: 1 }}
-        >
-          ❤︎⁠
-        </motion.div>
-      </div>
-
-      {/* Main Content (remains the same) */}
-      <div className="absolute inset-4 border border-zinc-800/50 pointer-events-none" />
-      
-      <motion.div 
-        initial={{ opacity: 0, scale: 0.9 }}
-        animate={{ opacity: 1, scale: 1 }}
-        className="relative z-10"
-      >
-        <h2 
-          className="text-white text-3xl mb-4 tracking-[0.2em] uppercase font-bold"
-          style={{ fontFamily: "var(--font-cinzel), serif" }}
-        >
-          No <br /> Deck Space
-        </h2>
-        <div className="h-px w-24 mx-auto bg-white/20 mb-6" />
-        <p className="text-zinc-500 font-mono text-[10px] tracking-[0.2em] uppercase max-w-[250px]">
-          Please view on a <span className="text-zinc-200">Larger Screen</span> for the full experience.
-        </p>
-      </motion.div>
-    </div>
-  );
-}
-
-
-// --- "SPOTLIGHT SCANNER" LOADER ---
-function LoadingScreen() {
-  const suits = ["♠", "♥", "♣", "♦"];
-  
-  // Custom shadow strings for ultra-smooth glow
-  const whiteGlow = "0 0 10px rgba(255,255,255,0.8), 0 0 20px rgba(110, 110, 110, 0.4)";
-  const redGlow = "0 0 10px rgba(220,38,38,0.8), 0 0 20px rgba(126, 18, 18, 0.4)";
-
-  return (
-    <motion.div
-      key="loader"
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black"
-      initial={{ opacity: 1 }}
-      exit={{ 
-        opacity: 0, 
-        transition: { duration: 0.8, ease: [0.76, 0, 0.24, 1] } 
-      }}
-    >
-      <div className="relative">
-        {/* Background Layer: Dim Static Suits */}
-        <div className="flex gap-8 md:gap-12 text-zinc-900 text-5xl md:text-7xl font-serif select-none">
-          {suits.map((suit, i) => (
-            <span key={i}>{suit}</span>
-          ))}
-        </div>
-
-        {/* Foreground Layer: The Scanner */}
-        <motion.div
-          className="absolute inset-0 flex gap-8 md:gap-12 text-5xl md:text-7xl font-serif select-none"
-          initial={{ clipPath: "inset(0 100% 0 0)" }} 
-          animate={{ clipPath: "inset(0 -10% 0 0)" }}   
-          transition={{ 
-            duration: 1.8, 
-            ease: "easeInOut",
-            repeat: Infinity,       
-            repeatType: "mirror",   
-            repeatDelay: 0.2 
-          }}
-        >
-          {suits.map((suit, i) => (
-            <span 
-              key={i} 
-              className={(i === 1 || i === 3) ? "text-red-800" : "text-white"}
-              style={{ 
-                // Using textShadow instead of drop-shadow to prevent blocky artifacts
-                textShadow: (i === 1 || i === 3) ? redGlow : whiteGlow 
-              }}
-            >
-              {suit}
-            </span>
-          ))}
-        </motion.div>
-      </div>
-
-      {/* Loading Bar */}
-      <div className="mt-12 w-48 h-[1px] bg-zinc-900 overflow-hidden relative">
-        <motion.div 
-          className="absolute inset-0 bg-white"
-          initial={{ x: "-100%" }}
-          animate={{ x: "0%" }}
-          transition={{ duration: 2.2, ease: "easeInOut" }}
-          style={{ boxShadow: "0 0 15px white" }}
-        />
-      </div>
-      
-      <motion.p 
-        className="mt-6 text-[9px] font-mono uppercase tracking-[0.5em] text-zinc-600"
-        animate={{ opacity: [0.4, 1, 0.4] }}
-        transition={{ duration: 1.5, repeat: Infinity }}
-      >
-        Initializing Deck
-      </motion.p>
-    </motion.div>
-  );
-}
+const links = [
+  { name: 'GitHub', href: 'https://github.com/tarunls' },
+  { name: 'LinkedIn', href: 'https://linkedin.com/in/tarunls' },
+];
 
 export default function App() {
-  const heroCardUrl = '/cover.jpg';
-  const heroBackUrl = '/anticover.jpeg'; 
-  const backgroundCardUrl = '/cards/time702-copy_51164800263_l.jpg';
-
-  const [isLoading, setIsLoading] = useState(true);
   const [shuffleCount, setShuffleCount] = useState(0);
   const [isShuffling, setIsShuffling] = useState(false);
   const [isFlipped, setIsFlipped] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionName>('home');
   const [isSecretOpen, setIsSecretOpen] = useState(false);
-  const isContentActive = ['work', 'contact', 'about', 'project'].includes(activeSection);
-
-  // --- NEW: REDUCED MOTION STATE ---
   const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const goHome = () => setActiveSection('home');
 
-  // Load preference on mount
   useEffect(() => {
     const saved = localStorage.getItem('isReducedMotion');
-    if (saved === 'true') setIsReducedMotion(true);
+    setIsReducedMotion(saved ? saved === 'true' : window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }, []);
 
-  // Toggle handler
   const toggleReducedMotion = () => {
-    setIsReducedMotion(prev => {
-      const newValue = !prev;
-      localStorage.setItem('isReducedMotion', String(newValue));
-      return newValue;
-    });
+    localStorage.setItem('isReducedMotion', String(!isReducedMotion));
+    setIsReducedMotion(!isReducedMotion);
   };
-// --- REPLACED PRELOADER ---
-  useEffect(() => {
-    // 1. Critical: The Hero Images (User sees these immediately)
-    // Make sure these match your new WebP paths in constants.ts
-    const heroImages = [heroCardUrl, heroBackUrl]; 
-    
-    // 2. Secondary: The Deck (106 images)
-    // We queue these to load silently in the background
-    const deckImages = [backgroundCardUrl, ...cardImages, ...antiCardImages]; 
 
-    const loadCritical = async () => {
-      // A. Load Hero Immediately (Parallel)
-      const promises = heroImages.map(src => {
-        return new Promise((resolve) => {
-          const img = new Image();
-          img.src = src;
-          // Resolve even on error so the site doesn't hang
-          img.onload = resolve;
-          img.onerror = resolve; 
-        });
-      });
-
-      // B. Wait for Hero + Minimum Animation Timer (2.8s)
-      await Promise.all([
-        Promise.all(promises),
-        new Promise(resolve => setTimeout(resolve, 2800))
-      ]);
-
-      // C. Unlock the site
-      setIsLoading(false); 
-
-      // D. THE SEQUENTIAL LOADER (The Fix for Stutter)
-      // This loads the 106 cards one by one to keep the Main Thread free.
-      let currentIndex = 0;
-      
-      const loadNextImage = () => {
-        if (currentIndex >= deckImages.length) return; // Finished
-        
-        const img = new Image();
-        img.src = deckImages[currentIndex];
-        
-        // When this specific image is done (or fails), start the next one
-        img.onload = () => {
-          currentIndex++;
-          loadNextImage(); 
-        };
-        img.onerror = () => {
-          currentIndex++;
-          loadNextImage();
-        };
-      };
-
-      // Start the chain reaction
-      loadNextImage();
-    };
-
-    loadCritical();
-  }, [heroCardUrl, heroBackUrl, backgroundCardUrl]);
-
-  const handleShuffleTrigger = useCallback(() => {
+  const handleShuffle = useCallback(() => {
     if (isShuffling) return;
     setIsShuffling(true);
     setTimeout(() => {
-      setShuffleCount(prev => prev + 1);
-      setTimeout(() => setIsShuffling(false), 50);
-    }, 600); 
+      setShuffleCount((count) => count + 1);
+      setIsShuffling(false);
+    }, 300);
   }, [isShuffling]);
 
-  const handleFlipTrigger = useCallback(() => {
-    if (isShuffling) return;
-    setIsShuffling(true);
-    setTimeout(() => {
-      setIsFlipped(prev => !prev);
-      setTimeout(() => {
-         setIsShuffling(false);
-      }, 300);
-    }, 300); 
-  }, [isShuffling]);
+  const ink = isFlipped ? 'text-black' : 'text-white';
 
-  const handleNavigation = (section: SectionName) => {
-    setActiveSection(section);
-  };
-
-  // If Motion is reduced, we use a simpler transition config globally
-  // and disable heavy effects
   return (
-    <MotionConfig transition={isReducedMotion ? { duration: 0.1 } : {}}>
-    <div className="relative min-h-[100dvh] w-full overflow-hidden transition-colors duration-1000 bg-black">
-
-        {/*<MobileWarning /> */}
-        
-        {/* Toggle Button */}
-        <MotionToggle 
-          isReduced={isReducedMotion} 
-          onToggle={toggleReducedMotion} 
+    <MotionConfig reducedMotion={isReducedMotion ? 'always' : 'user'}>
+      <main className={`relative min-h-[100dvh] w-full overflow-hidden transition-colors duration-500 ${isFlipped ? 'bg-[#efefef]' : 'bg-black'} ${ink}`}>
+        <BackgroundCards
+          shuffleCount={shuffleCount}
+          isShuffling={isShuffling}
           isFlipped={isFlipped}
+          isReducedMotion={isReducedMotion || activeSection !== 'home'}
         />
-      
-      <AnimatePresence mode="wait">
-        {isLoading && <LoadingScreen />}
-      </AnimatePresence>
 
- 
+        <AboutOverlay isOpen={activeSection === 'about'} onClose={goHome} isFlipped={isFlipped} />
+        <SecretPortal isOpen={isSecretOpen} onClose={() => setIsSecretOpen(false)} />
 
-      {/* 2. Secondary "Spotlight" Layer (FIXED OVALS) */}
-      <motion.div
-        className="absolute inset-0"
-        initial={false}
-        animate={{
-            background: isFlipped 
-                // Light Mode: Very soft off-white to soft grey (Reduces glare)
-                ? 'radial-gradient(ellipse at center, #f4f3f3 0%, #eaeaea 100%)' 
-                // Dark Mode: Deep Charcoal to Black (Very low contrast = Chill)
-                : 'radial-gradient(ellipse at center, #101010 0%, #000000 100%)' 
-        }}
-        transition={{ duration: 1 }} 
-      />
-      
+        <Navigation
+          onShuffle={handleShuffle}
+          isFlipped={isFlipped}
+          activeSection={activeSection}
+          onNavigate={setActiveSection}
+          onSecretTrigger={() => setIsSecretOpen(true)}
+        />
 
-      {/* IMPORTANT: You need to update BackgroundCards to accept 'isReducedMotion'.
-        Inside BackgroundCards, if isReducedMotion is true:
-        1. Disable mouse parallax listeners.
-        2. Set animation durations to 0 or use simple fades.
-      */}
-      <BackgroundCards 
-      imageUrl={backgroundCardUrl} 
-      shuffleCount={shuffleCount}
-      isShuffling={isShuffling}
-      isFlipped={isFlipped} 
-      isReducedMotion={isReducedMotion || isContentActive}
-    />
+        {activeSection === 'home' && <button
+          type="button"
+          onClick={toggleReducedMotion}
+          className="fixed left-4 top-[max(1rem,env(safe-area-inset-top))] z-50 min-h-11 cursor-pointer px-2 text-sm underline-offset-4 hover:underline lg:bottom-8 lg:left-10 lg:top-auto"
+        >
+          {isReducedMotion ? 'Turn motion on' : 'Turn motion off'}
+        </button>}
 
-
-      <AboutOverlay 
-        isOpen={activeSection === 'about'}
-        onClose={() => setActiveSection('home')}
-        isFlipped={isFlipped}
-      />
-
-
-      <SecretPortal 
-        isOpen={isSecretOpen} 
-        onClose={() => setIsSecretOpen(false)} 
-      />
-
-      <Navigation 
-        onShuffle={handleShuffleTrigger} 
-        isFlipped={isFlipped} 
-        activeSection={activeSection} 
-        onNavigate={handleNavigation} 
-        onSecretTrigger={() => setIsSecretOpen(true)}
-      />
-
-      <AnimatePresence mode="wait">
-        {activeSection === 'home' && (
-          <motion.div 
-            key="home-section"
-            // CHANGE: Added 'place-items-center' and 'content-center' for mobile vertical alignment
-            className="home-layout relative min-h-[100dvh] flex flex-col items-center justify-center gap-6 overflow-hidden px-6 pt-20 pb-[calc(6.25rem+env(safe-area-inset-bottom))] lg:grid lg:grid-cols-2 lg:gap-0 lg:p-0 lg:place-items-stretch"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0, transition: { duration: 0.5 } }}
-          >
-            {/* Left Side: Name */}
-            {/* CHANGE: Added 'pt-20' to push text down from top edge on mobile */}
-            <div className="flex w-full items-center justify-center lg:justify-end lg:px-16">
-              <motion.div className="max-w-2xl w-full pointer-events-none text-center lg:text-left">
-                {/* The name intentionally blends with the moving card background in both themes. */}
-                <motion.h1
-                  className="home-name mb-6 lg:mb-8 text-white mix-blend-difference"
-                  style={{ 
-                    fontFamily: "var(--font-cinzel), serif", 
-                    fontWeight: 700, 
-                    lineHeight: 0.9,
-                    letterSpacing: "-0.03em",
-                  }}
-                >
+        <AnimatePresence mode="wait">
+          {activeSection === 'home' && (
+            <motion.div
+              key="home"
+              className="home-layout relative flex min-h-[100dvh] flex-col items-center justify-center gap-7 px-6 pb-24 pt-16 lg:grid lg:grid-cols-[1.35fr_1fr] lg:gap-0 lg:px-12 lg:py-0"
+              exit={{ opacity: 0, transition: { duration: 0.2 } }}
+            >
+              <div className="w-full text-center lg:text-left">
+                <h1 className="home-name font-bold leading-[0.95] tracking-[-0.03em]" style={{ fontFamily: 'var(--font-cinzel), serif' }}>
                   Tarun <br /> Sankar
-                </motion.h1>
-                
-                <a
-                  href="/Tarun-Sankar-Resume.pdf"
-                  download="Tarun-Sankar-Resume.pdf"
-                  className={`pointer-events-auto inline-flex min-h-11 items-center gap-3 rounded-md border px-5 py-2.5 text-sm transition-colors ${isFlipped ? 'border-black/30 bg-[#f4f3f3]/90 text-black hover:bg-white' : 'border-white/30 bg-black/90 text-white hover:bg-zinc-900'}`}
-                >
-                  Download Resume <span aria-hidden="true">↓</span>
-                </a>
-              </motion.div>
-            </div>
+                </h1>
+                <p className="mx-auto mt-5 max-w-[34rem] text-[17px] leading-relaxed lg:mx-0 lg:mt-7 lg:text-xl">
+                  Computer engineering at UT Dallas. I build tools for network engineers, and real-time
+                  software for satellite-signal receivers in 11 countries.
+                </p>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-x-7 lg:mt-5 lg:justify-start">
+                  <a href="/Tarun-Sankar-Resume.pdf" className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4">Resume (PDF)</a>
+                  {links.map(({ name, href }) => (
+                    <a key={name} href={href} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">{name}</a>
+                  ))}
+                </div>
+              </div>
 
-            {/* Right Side: 3D Hero Card */}
-            {/* CHANGE: Adjusted padding and alignment for mobile stacking */}
-            <div className="flex w-full items-center justify-center lg:justify-start lg:pr-24 lg:pl-60 z-20">
-              <div 
-                className="home-card-frame relative w-[clamp(8rem,calc(65svh_-_15rem),15.625rem)] max-w-[64vw] aspect-[9/14] lg:w-72 lg:max-w-none"
-              >
-                <Hero3DCard 
-                    imageUrl={heroCardUrl} 
-                    backImageUrl={heroBackUrl}
-                    isFlipped={isFlipped}       
-                    onFlip={handleFlipTrigger}  
-                    // @ts-ignore
-                    isReducedMotion={isReducedMotion}
+              <div className="home-card-frame relative z-20 aspect-[9/14] w-[clamp(7rem,calc(65svh_-_18rem),13rem)] lg:w-72 lg:justify-self-center">
+                <Hero3DCard
+                  imageUrl="/cover.jpg"
+                  backImageUrl="/anticover.jpeg"
+                  isFlipped={isFlipped}
+                  onFlip={() => setIsFlipped((flipped) => !flipped)}
+                  isReducedMotion={isReducedMotion}
                 />
               </div>
-            </div>
-          </motion.div>
-        )}
-        {activeSection === 'project' && (
-          <ProjectContent 
-            key="project-overlay" 
-            onClose={() => setActiveSection('home')} 
-            isFlipped={isFlipped}
-            isReducedMotion={isReducedMotion}
-          />
-        )}
-        {activeSection === 'work' && (
-          <WorkSection 
-              key="work-section" 
-              onGoHome={() => setActiveSection('home')} 
-              isFlipped={isFlipped}
-              isReducedMotion={isReducedMotion}
-          />
-        )}
-
-        {activeSection === 'contact' && (
-           <ContactSection onClose={() => setActiveSection('home')} isFlipped={isFlipped} isReducedMotion={isReducedMotion} />
-        )}
-      </AnimatePresence>
-      
-      {/* Vignette Overlay (Reduced Motion: Disable if needed, or keep for visual depth) */}
-      <motion.div
-        className="absolute inset-0 pointer-events-none"
-        animate={{
-            background: isFlipped 
-                ? 'radial-gradient(ellipse at center, transparent 0%, rgba(255,255,255,0) 70%, rgba(255,255,255,0.8) 100%)'
-                : 'radial-gradient(ellipse at center, transparent 0%, rgba(0,0,0,0.4) 70%, rgba(0,0,0,0.8) 100%)'
-        }}
-        transition={{ duration: 1 }}
-      />
-      
-      {/* Scanline Effect - DISABLED when Reduced Motion is ON */}
-      {!isReducedMotion && !isContentActive && (
-        <motion.div
-            className="absolute inset-0 pointer-events-none opacity-5"
-            animate={{ backgroundPosition: ['0% 0%', '0% 100%'] }}
-            transition={{ duration: 8, repeat: Infinity, ease: 'linear' }}
-            style={{
-            backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.03) 2px, rgba(255,255,255,0.03) 4px)',
-            backgroundSize: '100% 4px',
-            }}
-        />
-      )}
-    </div>
+            </motion.div>
+          )}
+          {activeSection === 'project' && <ProjectContent key="projects" isFlipped={isFlipped} isReducedMotion={isReducedMotion} />}
+          {activeSection === 'work' && <WorkSection key="work" onGoHome={goHome} isFlipped={isFlipped} isReducedMotion={isReducedMotion} />}
+          {activeSection === 'contact' && <ContactSection key="contact" onClose={goHome} isFlipped={isFlipped} />}
+        </AnimatePresence>
+      </main>
     </MotionConfig>
   );
 }

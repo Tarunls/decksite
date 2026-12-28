@@ -1,7 +1,6 @@
 'use client';
 
-import { motion } from 'motion/react';
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 export type SectionName = 'home' | 'work' | 'project' | 'about' | 'contact';
 
@@ -13,144 +12,90 @@ interface NavigationProps {
   onSecretTrigger: () => void;
 }
 
-export function Navigation({ 
-  onShuffle, 
-  isFlipped = false, 
-  onNavigate, 
-  activeSection,
-  onSecretTrigger
-}: NavigationProps) {
-  
+const sections: { name: string; suit: string; section: SectionName }[] = [
+  { name: 'Work', suit: '♠', section: 'work' },
+  { name: 'Projects', suit: '♣', section: 'project' },
+  { name: 'About', suit: '♥', section: 'about' },
+  { name: 'Contact', suit: '♦', section: 'contact' },
+];
+
+export function Navigation({ onShuffle, isFlipped = false, onNavigate, activeSection, onSecretTrigger }: NavigationProps) {
   const [logoClicks, setLogoClicks] = useState(0);
 
   useEffect(() => {
-    if (logoClicks > 0) {
-      const timer = setTimeout(() => setLogoClicks(0), 1000);
-      return () => clearTimeout(timer);
-    }
+    if (logoClicks === 0) return;
+    const timer = setTimeout(() => setLogoClicks(0), 1000);
+    return () => clearTimeout(timer);
   }, [logoClicks]);
 
+  // Five quick clicks on the initials opens the friends page.
   const handleLogoClick = () => {
-    if (activeSection !== 'home') {
-       onNavigate?.('home');
-    }
-    const next = logoClicks + 1;
-    setLogoClicks(next);
-    if (next === 5) {
+    if (activeSection !== 'home') onNavigate?.('home');
+    if (logoClicks === 4) {
       onSecretTrigger();
       setLogoClicks(0);
+    } else {
+      setLogoClicks(logoClicks + 1);
     }
   };
 
-  const navItems = [
-    { name: 'Home', suit: '♠', section: 'home' as SectionName },
-    { name: 'Work', suit: '♠', section: 'work' as SectionName },
-    { name: 'Projects', suit: '♣', section: 'project' as SectionName },
-    { name: 'About', suit: '♥', section: 'about' as SectionName },
-    { name: 'Contact', suit: '♦', section: 'contact' as SectionName }
-  ];
+  const ink = isFlipped ? 'text-black' : 'text-white';
+  const red = isFlipped ? 'text-red-700' : 'text-red-500';
+  const isHidden = activeSection === 'about' || activeSection === 'contact';
 
   return (
-    <div className={activeSection === 'about' || activeSection === 'contact' ? 'invisible' : undefined}>
-      {/* DESKTOP NAVIGATION */}
-      <div className="hidden lg:flex fixed inset-0 z-50 pointer-events-none p-12 flex-col justify-between">
-        <div className="flex justify-between items-start relative z-10">
-          
-          {/* Logo */}
-          <motion.button
-            type="button"
-            aria-label="Home"
-            initial={{ opacity: 0, x: -20 }} 
-            animate={{ opacity: 1, x: 0 }} 
-            transition={{ delay: 1, duration: 0.8 }}
-            onClick={handleLogoClick}
-            className={`${isFlipped ? 'text-black' : 'text-white'} font-serif text-2xl tracking-tighter pointer-events-auto cursor-pointer mix-blend-difference select-none`}
-            whileTap={{ scale: 0.9 }}
-          >
-            TS<span className="text-xs align-top opacity-50 font-sans ml-1">©</span>
-          </motion.button>
-
-          <motion.nav 
-            aria-label="Main navigation"
-            initial={{ opacity: 0, y: -20 }} 
-            animate={{ opacity: 1, y: 0 }} 
-            transition={{ delay: 1.2, duration: 0.8 }}
-            className="pointer-events-auto"
-          >
-            <div className="flex items-center gap-0 p-1 rounded-xl border border-white/10 bg-black/85 shadow-lg">
-              {navItems.filter(i => i.section !== 'home').map((item) => {
-                const isActive = activeSection === item.section;
-                const isRedSuit = ['♥','♦'].includes(item.suit);
-                
-                let suitColor = 'text-black';
-                if (isRedSuit) suitColor = 'text-red-600';
-
-                return (
-                  <button 
-                    type="button"
-                    key={item.name}
-                    aria-current={isActive ? 'page' : undefined}
-                    onClick={() => onNavigate?.(item.section)}
-                    className={`group relative px-6 py-2.5 text-sm uppercase tracking-widest font-medium transition-colors duration-100 cursor-pointer focus:outline-none rounded-lg ${
-                      isActive ? 'bg-white text-black' : 'text-white/60 hover:bg-white hover:text-black'
-                    }`}
-                  >
-                    <span className="relative z-10 flex items-center gap-2">
-                      {item.name}
-                      <span aria-hidden="true" className={`text-xs font-serif transition-opacity duration-100 ${suitColor} ${
-                          isActive ? 'opacity-100' : 'opacity-0 group-hover:opacity-100'
-                      }`}>
-                        {item.suit}
-                      </span>
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </motion.nav>
-        </div>
-
-        {/* Shuffle Button */}
-        <div className="flex justify-between items-end overflow-hidden relative z-10">
-             <div className={`text-[10px] uppercase tracking-[0.2em] font-mono ${isFlipped ? 'text-black' : 'text-white'}`}></div>
-             <button onClick={onShuffle} className={`flex items-center gap-2 text-[10px] uppercase tracking-[0.2em] font-mono pointer-events-auto cursor-pointer ${isFlipped ? 'text-black' : 'text-white'}`}>
-                 <span>Shuffle Deck</span> ↻
-             </button>
-        </div>
-      </div>
-
-      {/* MOBILE SHUFFLE */}
-      <button type="button" onClick={onShuffle} aria-label="Shuffle deck" className="lg:hidden fixed top-[max(1rem,env(safe-area-inset-top))] right-4 z-50 flex h-11 w-11 items-center justify-center bg-black/80 backdrop-blur border border-white/10 text-white rounded-full shadow-lg cursor-pointer">↻</button>
-
-      {/* MOBILE NAVIGATION */}
-      <div className="lg:hidden fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] inset-x-3 mx-auto z-50 max-w-sm pointer-events-auto">
-        <nav aria-label="Main navigation" className="grid grid-cols-5 bg-black/90 backdrop-blur-xl border border-white/10 rounded-2xl p-1.5 shadow-2xl">
-          {navItems.map((item) => {
-             const isActive = activeSection === item.section;
-             
-             let suitColor = 'text-black';
-             if (['♥','♦'].includes(item.suit)) suitColor = 'text-red-500';
-             if (item.suit === '卌') suitColor = 'text-yellow-700';
-
-             return (
-               <button
-                 type="button"
-                 key={item.name}
-                 aria-current={isActive ? 'page' : undefined}
-                 onClick={() => onNavigate?.(item.section)}
-                 className={`flex min-w-0 min-h-14 flex-col items-center justify-center py-2 rounded-xl transition-colors duration-300 cursor-pointer ${isActive ? 'bg-white text-black' : 'text-white/60'}`}
-               >
-                 <span aria-hidden="true" className={`text-sm transition-opacity duration-300 ${isActive ? `opacity-100 ${suitColor}` : 'opacity-0'}`}>
-                    {item.suit}
-                 </span>
-                 <span className="text-[10px] uppercase tracking-wider font-bold mt-1">
-                   {item.name}
-                 </span>
-               </button>
-             )
+    <div className={isHidden ? 'invisible' : undefined}>
+      <header className={`pointer-events-none fixed inset-x-0 top-0 z-50 hidden items-center justify-between px-12 py-8 lg:flex ${ink}`}>
+        <button type="button" aria-label="Home" onClick={handleLogoClick} className="pointer-events-auto min-h-11 cursor-pointer font-serif text-2xl font-semibold">
+          TS
+        </button>
+        <nav aria-label="Main navigation" className="pointer-events-auto flex gap-9">
+          {sections.map(({ name, suit, section }) => {
+            const isActive = activeSection === section;
+            return (
+              <button
+                key={section}
+                type="button"
+                aria-current={isActive ? 'page' : undefined}
+                onClick={() => onNavigate?.(section)}
+                className={`flex min-h-11 cursor-pointer items-center gap-2 text-base ${isActive ? 'font-semibold' : ''}`}
+              >
+                <span aria-hidden="true" className={['♥', '♦'].includes(suit) ? red : undefined}>{suit}</span>
+                <span className={`underline-offset-8 hover:underline ${isActive ? 'underline decoration-2' : ''}`}>{name}</span>
+              </button>
+            );
           })}
         </nav>
-      </div>
+      </header>
+
+      {activeSection === 'home' && <button
+        type="button"
+        onClick={onShuffle}
+        className={`fixed right-4 top-[max(1rem,env(safe-area-inset-top))] z-50 min-h-11 cursor-pointer px-2 text-sm underline-offset-4 hover:underline lg:bottom-8 lg:right-12 lg:top-auto ${ink}`}
+      >
+        Shuffle
+      </button>}
+
+      <nav
+        aria-label="Main navigation"
+        className={`fixed inset-x-0 bottom-0 z-50 grid grid-cols-5 border-t pb-[env(safe-area-inset-bottom)] lg:hidden ${isFlipped ? 'border-black/20 bg-white text-black' : 'border-white/20 bg-black text-white'}`}
+      >
+        {[{ name: 'Home', suit: 'TS', section: 'home' as SectionName }, ...sections].map(({ name, suit, section }) => {
+          const isActive = activeSection === section;
+          return (
+            <button
+              key={section}
+              type="button"
+              aria-current={isActive ? 'page' : undefined}
+              onClick={() => onNavigate?.(section)}
+              className={`flex min-h-16 flex-col items-center justify-center gap-0.5 text-[13px] ${isActive ? 'font-semibold' : 'opacity-75'}`}
+            >
+              <span aria-hidden="true" className={`font-serif text-base leading-5 ${['♥', '♦'].includes(suit) ? red : ''}`}>{suit}</span>
+              {name}
+            </button>
+          );
+        })}
+      </nav>
     </div>
   );
 }

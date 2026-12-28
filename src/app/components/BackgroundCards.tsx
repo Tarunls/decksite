@@ -2,17 +2,16 @@
 
 import { motion, useTransform, MotionValue, Transition } from 'motion/react';
 import { useCursorMotion } from '../../lib/useCursorMotion';
-import { ImageWithFallback } from './figma/ImageWithFallback';
+import { ImageWithFallback } from './ImageWithFallback';
 import { useEffect, useMemo, useState } from 'react';
 import {cardImages, antiCardImages} from '../../lib/constants';
 
-// --- TYPES ---
 interface BackgroundCardsProps {
   imageUrl?: string;
   shuffleCount?: number;
   isShuffling?: boolean;
   isFlipped?: boolean;
-  isReducedMotion?: boolean; // <--- ADDED THIS
+  isReducedMotion?: boolean;
 }
 
 interface CardData {
@@ -31,10 +30,9 @@ interface CardProps {
   imageUrl: string;
   isShuffling: boolean;
   isFlipped: boolean;
-  isReducedMotion: boolean; // <--- ADDED THIS
+  isReducedMotion: boolean;
 }
 
-// --- 1. INITIAL STATIC POSITIONS ---
 const initialCards: CardData[] = [
     { x: '10%', y: '10%', rotation: -15, z: -100, parallax: 0.4 },
     { x: '35%', y: '25%', rotation: -30, z: -200, parallax: 0.2 },
@@ -64,22 +62,35 @@ const initialCards: CardData[] = [
     { x: '50%', y: '70%', rotation: -15, z: -60, parallax: 0.5 }
 ];
 
+// Scattered cards stay out of the areas that hold text: the nav, the name, and the footer controls.
+function overlapsText(card: CardData, compact: boolean) {
+  const x = parseFloat(card.x);
+  const y = parseFloat(card.y);
+  if (compact) return y < 46 || y > 82;
+  return (x < 60 && y > 17 && y < 83) || (x > 36 && y < 20) || (x < 18 && y > 80) || (x > 80 && y > 82);
+}
+
 export function BackgroundCards({ 
   imageUrl, 
   shuffleCount = 0, 
   isShuffling = false,
   isFlipped = false,
-  isReducedMotion = false // Default to false
+  isReducedMotion = false
 }: BackgroundCardsProps) {
   
   const [isMounted, setIsMounted] = useState(false);
   const [layout, setLayout] = useState<CardData[]>(initialCards);
+  const [isCompact, setIsCompact] = useState(false);
 
   useEffect(() => {
     setIsMounted(true);
+    const query = window.matchMedia('(max-width: 1023px)');
+    const update = () => setIsCompact(query.matches);
+    update();
+    query.addEventListener('change', update);
+    return () => query.removeEventListener('change', update);
   }, []);
 
-  // --- RANDOMIZATION LOGIC ---
   useEffect(() => {
     if (shuffleCount > 0) {
       const randomRange = (min: number, max: number) => Math.random() * (max - min) + min;
@@ -136,7 +147,7 @@ export function BackgroundCards({
         className="absolute inset-0 overflow-hidden pointer-events-none"
         style={{ perspective: '1000px' }}
       >
-        {layout.map((card, index) => {
+        {isMounted && layout.filter((card) => !overlapsText(card, isCompact)).map((card, index) => {
           const shuffledIndex = shuffledIndices[index % shuffledIndices.length];
           const specificImage = activeImageSet.length > 0 
             ? activeImageSet[shuffledIndex % activeImageSet.length] 
@@ -152,7 +163,7 @@ export function BackgroundCards({
               imageUrl={specificImage}
               isShuffling={isShuffling}
               isFlipped={isFlipped} 
-              isReducedMotion={isReducedMotion} // Pass down prop
+              isReducedMotion={isReducedMotion}
             />
           );
         })}
@@ -162,13 +173,11 @@ export function BackgroundCards({
 }
 
 function Card({ card, index, smoothX, smoothY, imageUrl, isShuffling, isFlipped, isReducedMotion }: CardProps) {
-  // 1. We keep your existing transform logic (it's good!)
   const x = useTransform(smoothX, [-1, 1], [-50 * card.parallax, 50 * card.parallax]);
   const y = useTransform(smoothY, [-1, 1], [-50 * card.parallax, 50 * card.parallax]);
   const rotateX = useTransform(smoothY, [-1, 1], [15 * card.parallax, -15 * card.parallax]);
   const rotateY = useTransform(smoothX, [-1, 1], [-15 * card.parallax, 15 * card.parallax]);
 
-  // Define transition strategy
   const transitionStrategy: Transition = isReducedMotion 
     ? { duration: 0.8, ease: "easeInOut" } 
     : { duration: 1.2, delay: index * 0.01, type: "spring", stiffness: 40, damping: 15 };
@@ -183,8 +192,6 @@ function Card({ card, index, smoothX, smoothY, imageUrl, isShuffling, isFlipped,
         rotateZ: card.rotation,
         z: card.z
       }}
-      // OPTIMIZATION: We only animate opacity/scale/z here. 
-      // left/top are handled mostly by initial/layout, we don't want to force-recalc them every frame.
       animate={{ 
         opacity: 1, 
         scale: 0.5,
@@ -206,25 +213,17 @@ function Card({ card, index, smoothX, smoothY, imageUrl, isShuffling, isFlipped,
         translateX: '-50%',
         translateY: '-50%',
         
-        // --- PERFORMANCE FIX #1: MEMORY ---
-        // remove 'left' and 'top' from here. Only 'transform' needs to be on the compositor.
         willChange: isReducedMotion ? 'auto' : 'transform',
         
-        // --- PERFORMANCE FIX #2: GPU CULLING ---
-        // Tells GPU not to draw the back of the element
         backfaceVisibility: 'hidden', 
       }}
     >
       <motion.div 
         className={`w-[25vw] md:w-[15vw] h-[35vw] md:h-[21vw] max-w-[250px] max-h-[350px] rounded-lg overflow-hidden border ${isFlipped ? 'border-black/20 bg-gray-100' : 'border-white/10 bg-white'}`}
         style={{ 
-            // --- PERFORMANCE FIX #3: SHADOWS ---
-            // Old: '0 10px 30px -10px' (Massive blur radius = Expensive)
-            // New: Tighter shadow, half the GPU cost.
             boxShadow: '0 4px 15px -5px rgba(0,0,0,0.4)',
         }}
         animate={{
-            // Note: If this blur causes lag during SHUFFLE, remove the blur() part.
             filter: (isShuffling && !isReducedMotion) ? 'brightness(0.8)' : 'none',
             scale: (isShuffling && !isReducedMotion) ? 0.9 : 1, 
         }}
@@ -232,12 +231,11 @@ function Card({ card, index, smoothX, smoothY, imageUrl, isShuffling, isFlipped,
       >
         <ImageWithFallback 
             src={imageUrl} 
-            alt="Card" 
+            alt="" 
             className="w-full h-full object-cover" 
-            // Ensure this is small enough to not choke bandwidth
             sizes="(max-width: 768px) 25vw, 15vw" 
         />
-        <div className={`absolute inset-0 ${isFlipped ? 'bg-black/10' : 'bg-white/40'}`} />
+        <div className={`absolute inset-0 ${isFlipped ? 'bg-black/10' : 'bg-black/25'}`} />
       </motion.div>
     </motion.div>
   );
