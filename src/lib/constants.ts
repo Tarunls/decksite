@@ -1,5 +1,3 @@
-import { projectSkills, type SkillGroup } from './projectSkills';
-
 export const cardImages = [
     "/cards/resized_10th/time702-copy_51164800263_l.webp",
     "/cards/resized_10th/time702-copy-5_51165659585_l.webp",
@@ -116,12 +114,13 @@ export const antiCardImages = [
 export interface Project {
   id: number;
   title: string;
-  category: string;
+  tagline: string;
   period: string;
   suit: string;
   image: string;
-  summary: string;
-  skillGroups: SkillGroup[];
+  imageAlt: string;
+  summary: string[];
+  builtWith: string;
   link: string;
   linkLabel: string;
   source?: string;
@@ -130,53 +129,68 @@ export interface Project {
 export const projects: Project[] = [
   {
     id: 1,
-    title: "Cinder Control",
-    category: "TAMUHack · 2nd, NorthMark HPC Track · Best Solo",
-    period: "Jan 2026",
-    suit: "♠",
-    // Authentic simulation screenshot from https://devpost.com/software/fsim
-    // Original: https://d112y698adiu2z.cloudfront.net/photos/production/software_photos/004/206/509/datas/original.png
-    image: "/projects/cinder-simulation.webp",
-    summary: "A wildfire simulation prototype built solo in 36 hours for TAMUHack 2026, earning second place in the NorthMark HPC sponsor track and Best Solo Project. NumPy cellular automata model fire spread using fuel, wind, and slope; Mapbox visualizes scenarios alongside nearby OpenStreetMap infrastructure, with NOAA/NWS weather data and OpenAI/ElevenLabs voice and text controls.",
-    skillGroups: projectSkills[1],
-    link: "https://devpost.com/software/fsim",
-    linkLabel: "View project",
-    source: "https://github.com/Tarunls/fire-sim",
+    title: 'Cinder Control',
+    tagline: 'Wildfire simulator, built solo in 36 hours',
+    period: 'January 2026',
+    suit: '♠',
+    // Screenshot from https://devpost.com/software/fsim
+    image: '/projects/cinder-simulation.webp',
+    imageAlt: 'Simulated fire cells spreading across a dark map',
+    summary: [
+      'You drop a fire on the map and it spreads by fuel, wind, and slope. The model is a cellular automaton in NumPy, fed with live NOAA weather, and it flags nearby infrastructure from OpenStreetMap.',
+      'I built it alone at TAMUHack 2026. It took second in the NorthMark HPC sponsor track and won Best Solo Project.',
+    ],
+    builtWith: 'Python, FastAPI, NumPy, Next.js, Mapbox, OpenAI, ElevenLabs',
+    link: 'https://devpost.com/software/fsim',
+    linkLabel: 'See it on Devpost',
+    source: 'https://github.com/Tarunls/fire-sim',
   },
   {
     id: 2,
-    title: "Orune",
-    category: "Generative educational animation",
-    period: "Aug 2026",
-    suit: "♥",
-    image: "/projects/orune.png",
-    summary: "A publicly launched platform that turns lesson prompts into narrated, downloadable Manim videos. It supports frame annotations, model-assisted visual review, and immutable render history. Cloud Tasks queues generation in isolated E2B workers, with private Google Cloud Storage artifacts, usage credits, and Stripe billing.",
-    skillGroups: projectSkills[2],
-    link: "https://useorune.com",
-    linkLabel: "Visit Orune",
+    title: 'Orune',
+    tagline: 'Turned a lesson prompt into a narrated animation',
+    period: 'August 2026',
+    suit: '♥',
+    image: '/projects/orune.png',
+    imageAlt: 'The Orune home page',
+    summary: [
+      'You described what you wanted to explain, and Orune wrote, rendered, and narrated a Manim video in one to three minutes for about $0.60. TikTok creators used it. We have since shut it down.',
+      'The animation code was machine-written, so every render was queued into its own sandbox and retried if it failed. You could mark up a frame to ask for a change.',
+      'This was a team project. My side was the first Cloud Run deployment, accounts, a good part of the billing, and the tools that checked a render before you saw it.',
+    ],
+    builtWith: 'TypeScript, React, Express, Python, Manim, PostgreSQL, Google Cloud, Terraform, E2B, Stripe',
+    link: 'https://github.com/Tarunls/manim-mcp-server',
+    linkLabel: 'Source on GitHub',
   },
   {
     id: 3,
-    title: "SongBattle",
-    category: "Multiplayer music game",
-    period: "Sep 2026",
-    suit: "♣",
-    image: "/projects/songbattle.png",
-    summary: "A real-time song-guessing game for up to 12 players. Players choose how many seconds of a track they need, with shorter clips worth more, backed by a large indexed music catalog and persistent lobbies, chat, and scores.",
-    skillGroups: projectSkills[3],
-    link: "https://songbattle-eta.vercel.app",
-    linkLabel: "Play SongBattle",
+    title: 'SongBattle',
+    tagline: 'Guess the song from as few seconds as you dare',
+    period: 'September 2026',
+    suit: '♣',
+    image: '/projects/songbattle.png',
+    imageAlt: 'The SongBattle start screen',
+    summary: [
+      'Up to 12 people in a lobby. Before each round you choose how many seconds of the track you want to hear, and shorter clips are worth more points.',
+    ],
+    builtWith: 'TypeScript, Next.js, PostgreSQL on Neon, Web Audio, Vercel',
+    link: 'https://songbattle-eta.vercel.app',
+    linkLabel: 'Play SongBattle',
   },
   {
     id: 4,
-    title: "COMMerce",
-    category: "Live social forecasting",
-    period: "Jul 2026",
-    suit: "♦",
-    image: "/projects/commerce.png",
-    summary: "A risk-free forecasting game that turns fresh YouTube and Reddit comments into short-duration prediction contracts, with a server-authoritative pricing model, settlement engine, balances, and live leaderboard.",
-    skillGroups: projectSkills[4],
-    link: "https://socialstock-one.vercel.app",
-    linkLabel: "Visit COMMerce",
+    title: 'manim-storyboard',
+    tagline: 'Checks a render against its plan',
+    period: 'August 2026',
+    suit: '♦',
+    image: '/projects/manim-storyboard.png',
+    imageAlt: 'A contact sheet with one labelled frame per animation step',
+    summary: [
+      'Manim will tell you that a scene rendered, not that a title ran off the edge. This command-line tool puts the last frame of every animation step on one labelled sheet.',
+      'You can also write the plan as YAML first, and it reports the steps where the render did something else.',
+    ],
+    builtWith: 'Python, Manim, FFmpeg, MCP',
+    link: 'https://github.com/Tarunls/manim-storyboard',
+    linkLabel: 'Source on GitHub',
   },
 ];

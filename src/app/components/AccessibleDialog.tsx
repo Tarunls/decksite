@@ -1,8 +1,7 @@
 'use client';
 
 import { cloneElement, useRef, type ReactElement, type ReactNode } from 'react';
-import { Content } from '@radix-ui/react-dialog';
-import { Dialog, DialogTitle } from './ui/dialog';
+import { Content, Root as Dialog, Title as DialogTitle } from '@radix-ui/react-dialog';
 
 // Keep each panel's existing visual container while sharing modal keyboard behavior.
 export function AccessibleDialog({ children, label, onClose, modal = true }: {

@@ -3,8 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useIsPresent, type PanInfo } from 'motion/react';
 import { projects, type Project } from '../../lib/constants';
-import { ImageWithFallback } from './figma/ImageWithFallback';
-import { SkillCard } from './SkillCard';
+import { ImageWithFallback } from './ImageWithFallback';
 import { AccessibleDialog } from './AccessibleDialog';
 
 interface Position {
@@ -14,7 +13,6 @@ interface Position {
 }
 
 interface ProjectContentProps {
-  onClose: () => void;
   isFlipped?: boolean;
   isReducedMotion?: boolean;
 }
@@ -30,7 +28,7 @@ function positionStorageKey(width: number) {
 function cardWidthFor(width: number) {
   if (width < 640) return Math.min(158, (width - 48) / 2);
   if (width < 1024) return 210;
-  return Math.min(236, (width - 160) / 4);
+  return Math.min(270, (width - 170) / 4);
 }
 
 function canvasMetrics(width: number, height: number) {
@@ -62,7 +60,7 @@ function buildPositions(count: number, width: number, isMobile: boolean, seed: n
     const rowCenter = (itemsInRow - 1) / 2;
     const xJitter = (seededNoise(seed, index, 1) - 0.5) * (isMobile ? 10 : 28);
     const yJitter = (seededNoise(seed, index, 2) - 0.5) * (isMobile ? 10 : 22);
-    const rotate = (seededNoise(seed, index, 3) - 0.5) * (isMobile ? 5 : 9);
+    const rotate = (seededNoise(seed, index, 3) - 0.5) * (isMobile ? 3 : 6);
 
     return {
       x: (column - rowCenter) * horizontalStep + xJitter,
@@ -120,18 +118,18 @@ function ProjectCard({ project, index, position, originY, cardWidth, isFlipped, 
   onUpdatePosition: (index: number, x: number, y: number) => void;
 }) {
   const isDragging = useRef(false);
-  const cardBg = isFlipped ? 'bg-[#f5f2eb]' : 'bg-[#121212]';
-  const text = isFlipped ? 'text-slate-950' : 'text-white';
-  const muted = isFlipped ? 'text-black/50' : 'text-white/50';
-  const border = isFlipped ? 'border-black/15' : 'border-white/15';
-  const suitColor = ['♥', '♦'].includes(project.suit) ? 'text-red-600' : text;
+  const cardBg = isFlipped ? 'bg-white' : 'bg-black';
+  const text = isFlipped ? 'text-black' : 'text-white';
+  const muted = isFlipped ? 'text-black/70' : 'text-white/75';
+  const border = isFlipped ? 'border-black/25' : 'border-white/30';
+  const suitColor = ['♥', '♦'].includes(project.suit) ? (isFlipped ? 'text-red-700' : 'text-red-500') : text;
 
   return (
     <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
     <motion.button
       type="button"
       aria-label={`Open ${project.title} project details`}
-      className="pointer-events-auto relative aspect-[5/7] cursor-pointer rounded-2xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
+      className="pointer-events-auto relative aspect-[5/7] cursor-pointer rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-white/80"
       drag={!isReducedMotion}
       dragConstraints={containerRef}
       dragElastic={0.08}
@@ -157,28 +155,24 @@ function ProjectCard({ project, index, position, originY, cardWidth, isFlipped, 
         onSelect();
       }}
     >
-      <article className={`relative h-full overflow-hidden rounded-2xl border shadow-lg ${cardBg} ${border}`}>
+      <article className={`relative h-full overflow-hidden rounded-xl border shadow-lg ${cardBg} ${border}`}>
         <div className="relative h-1/2 overflow-hidden border-b border-current/10 bg-black">
           <ImageWithFallback
             src={project.image}
-            alt={`${project.title} project screenshot`}
-            className="h-full w-full object-cover"
+            alt={project.imageAlt}
+            className="h-full w-full object-cover object-top"
             sizes="(max-width: 640px) 158px, (max-width: 1024px) 210px, 236px"
             priority={index < 3}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/10" />
-          <span className={`absolute right-3 top-2 font-serif text-xl drop-shadow-md ${suitColor}`}>{project.suit}</span>
         </div>
-
         <div className="flex h-1/2 flex-col justify-between p-3 sm:p-5">
           <div>
-            <p className={`mb-2 hidden font-mono text-[9px] uppercase tracking-[0.18em] sm:block ${muted}`}>{project.category}</p>
-            <h2 className={`font-serif text-xl font-bold leading-[1.05] sm:text-2xl ${text}`}>{project.title}</h2>
+            <h2 className={`font-serif text-lg font-semibold leading-tight sm:text-2xl ${text}`}>
+              <span aria-hidden="true" className={suitColor}>{project.suit} </span>{project.title}
+            </h2>
+            <p className={`mt-1.5 text-[13px] leading-snug sm:mt-2 sm:text-[15px] ${muted}`}>{project.tagline}</p>
           </div>
-          <div className={`flex items-center justify-between font-mono text-[8px] uppercase tracking-[0.16em] sm:text-[9px] ${muted}`}>
-            <span>{project.period}</span>
-            <span>Inspect ↗</span>
-          </div>
+          <p className={`hidden text-sm sm:block ${muted}`}>{project.period}</p>
         </div>
       </article>
     </motion.button>
@@ -187,67 +181,44 @@ function ProjectCard({ project, index, position, originY, cardWidth, isFlipped, 
 }
 
 function ProjectDetails({ project, isFlipped, onClose }: { project: Project; isFlipped: boolean; onClose: () => void }) {
-  const surface = isFlipped ? 'bg-[#f5f2eb] text-slate-950' : 'bg-[#111] text-white';
-  const muted = isFlipped ? 'text-black/60' : 'text-white/60';
-  const border = isFlipped ? 'border-black/15' : 'border-white/15';
+  const surface = isFlipped ? 'bg-white text-black border-black/20' : 'bg-black text-white border-white/25 [color-scheme:dark]';
+  const soft = isFlipped ? 'text-black/75' : 'text-white/80';
+  const line = isFlipped ? 'border-black/20' : 'border-white/25';
 
   return (
     <AccessibleDialog label={`${project.title} project details`} onClose={onClose}>
-    <div className="fixed inset-0 z-[80] flex items-center justify-center p-4 sm:p-8" onClick={onClose}>
-      <motion.div className="absolute inset-0 bg-black/85" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
-      <motion.article
-        className={`relative z-10 flex max-h-[calc(100dvh-2rem)] w-full max-w-[920px] flex-col overflow-hidden rounded-2xl border shadow-2xl sm:max-h-[88dvh] ${surface} ${border}`}
-        initial={{ opacity: 0, y: 28, scale: 0.96 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 18, scale: 0.98 }}
-        transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
-        onClick={(event) => event.stopPropagation()}
-      >
-        <div className="flex h-16 shrink-0 items-center justify-end px-4">
-          <button type="button" onClick={onClose} aria-label="Close project details" className={`flex h-11 w-11 items-center justify-center rounded-full border font-mono text-xs shadow-sm transition-transform hover:scale-110 ${surface} ${border}`}>
-            ✕
-          </button>
-        </div>
-        <div className="grid min-h-0 overflow-y-auto overscroll-contain md:grid-cols-[0.92fr_1.08fr]">
-        <div className="relative h-[200px] self-start overflow-hidden bg-black md:sticky md:top-0 md:h-[calc(88dvh-4rem)]">
-          <ImageWithFallback src={project.image} alt={`${project.title} project screenshot`} className="absolute inset-0 h-full w-full object-contain" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/10" />
-        </div>
-
-        <div className="min-w-0 flex flex-col p-5 sm:p-9">
-          <p className={`font-mono text-[10px] uppercase tracking-[0.22em] ${muted}`}>{project.category}</p>
-          <h2 className="mt-3 font-serif text-3xl font-bold leading-tight sm:text-5xl">{project.title}</h2>
-          <p className={`mt-5 text-sm leading-relaxed sm:text-base ${muted}`}>{project.summary}</p>
-
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-            <a href={project.link} target="_blank" rel="noopener noreferrer" className={`flex-1 rounded-lg border px-5 py-3 text-center font-mono text-[10px] uppercase tracking-[0.2em] transition-colors ${border} ${isFlipped ? 'hover:bg-black hover:text-white' : 'hover:bg-white hover:text-black'}`}>
-              {project.linkLabel}
-            </a>
-            {project.source && (
-              <a href={project.source} target="_blank" rel="noopener noreferrer" className={`flex-1 rounded-lg border px-5 py-3 text-center font-mono text-[10px] uppercase tracking-[0.2em] transition-colors ${border} ${isFlipped ? 'hover:bg-black hover:text-white' : 'hover:bg-white hover:text-black'}`}>
-                View source
-              </a>
-            )}
+      <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
+        <motion.div className="absolute inset-0 bg-black/85" onClick={onClose} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} />
+        <motion.article
+          className={`relative max-h-[calc(100dvh-2rem)] w-full max-w-[680px] overflow-y-auto overscroll-contain rounded-xl border ${surface}`}
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: 16 }}
+          transition={{ duration: 0.25 }}
+        >
+          <ImageWithFallback src={project.image} alt={project.imageAlt} className={`max-h-[42vh] w-full border-b object-cover object-top ${line}`} />
+          <div className="px-6 pb-10 pt-6 sm:px-12">
+            <div className="flex items-start justify-between gap-4">
+              <h2 className="font-serif text-3xl font-semibold leading-tight sm:text-4xl">{project.title}</h2>
+              <button type="button" onClick={onClose} className="-mr-2 min-h-11 shrink-0 cursor-pointer px-2 text-sm underline underline-offset-4">Close</button>
+            </div>
+            <p className={`mt-1 text-base ${soft}`}>{project.period}</p>
+            <div className={`mt-5 space-y-4 text-[17px] leading-relaxed ${soft}`}>
+              {project.summary.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+            </div>
+            <div className="mt-5 flex flex-wrap gap-x-8">
+              <a href={project.link} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold underline decoration-2 underline-offset-4">{project.linkLabel}</a>
+              {project.source && <a href={project.source} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center underline underline-offset-4">Source on GitHub</a>}
+            </div>
+            <p className={`mt-5 border-t pt-5 text-[15px] ${line} ${soft}`}>Built with {project.builtWith}.</p>
           </div>
-          <div className="mt-8 space-y-5">
-            {project.skillGroups.map((group) => (
-              <section key={group.label} aria-label={group.label}>
-                <h3 className={`mb-2 font-mono text-[10px] uppercase tracking-[0.16em] ${muted}`}>{group.label}</h3>
-                <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
-                  {group.skills.map((skill) => <SkillCard key={skill} name={skill} isDark={!isFlipped} />)}
-                </div>
-              </section>
-            ))}
-          </div>
-        </div>
-        </div>
-      </motion.article>
-    </div>
+        </motion.article>
+      </div>
     </AccessibleDialog>
   );
 }
 
-export default function ProjectContent({ onClose, isFlipped = false, isReducedMotion = false }: ProjectContentProps) {
+export default function ProjectContent({ isFlipped = false, isReducedMotion = false }: ProjectContentProps) {
   const isPresent = useIsPresent();
   const [selectedProject, setSelectedProject] = useState<Project | null>(null);
   const [layout, setLayout] = useState({ width: 1280, height: 720, mobile: false });
@@ -316,14 +287,10 @@ export default function ProjectContent({ onClose, isFlipped = false, isReducedMo
 
   const canvas = canvasMetrics(layout.width, layout.height);
   const originY = canvas.stageHeight / 2;
-  const backdrop = isFlipped ? 'rgba(245,242,235,0.95)' : 'rgba(4,4,4,0.94)';
-  const text = isFlipped ? 'text-black' : 'text-white';
+  const backdrop = isFlipped ? 'rgba(255,255,255,0.94)' : 'rgba(4,4,4,0.94)';
 
   return (
     <motion.section aria-label="Projects" className={`fixed inset-0 overflow-y-auto overflow-x-hidden ${selectedProject ? 'z-[60]' : 'z-30'}`} initial={{ opacity: 0 }} animate={{ opacity: 1, backgroundColor: backdrop }} exit={{ opacity: 0 }} transition={{ duration: 0.24 }}>
-      <button type="button" onClick={onClose} aria-label="Close projects" className={`fixed right-10 top-28 z-50 hidden min-h-11 rounded-full border border-current/20 px-4 py-2 font-mono text-[9px] uppercase tracking-[0.2em] lg:block ${text}`}>
-        Close
-      </button>
 
       <div className="relative w-full" style={{ height: canvas.height, paddingTop: canvas.top, paddingBottom: canvas.bottom }}>
       <div ref={containerRef} className="relative w-full" style={{ height: canvas.stageHeight }}>
